@@ -323,9 +323,17 @@
         headers: apiHeaders(),
         body: JSON.stringify({ long_url, alias, domain, expires_at, max_clicks }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        msg.textContent = `Server error (${res.status}). Check database migrations & logs.`;
+        msg.className = "status-line err";
+        return;
+      }
       if (!res.ok) {
-        msg.textContent = data.error || "Could not shorten URL.";
+        msg.textContent = data.error || `Could not shorten URL (${res.status}).`;
         msg.className = "status-line err";
         return;
       }
