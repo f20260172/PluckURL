@@ -536,10 +536,11 @@
   let R = 1;
   const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
   const sc = $("stars").getContext("2d");
-  for (let i = 0; i < 420; i++) {
-    sc.fillStyle = `rgba(220,225,255,${rnd() * 0.6})`;
+  for (let i = 0; i < 900; i++) {
+    const bright = 0.25 + rnd() * 0.75;
+    sc.fillStyle = `rgba(226,232,255,${bright})`;
     sc.beginPath();
-    sc.arc(rnd() * 1280, rnd() * 720, rnd() * 1.3, 0, 7);
+    sc.arc(rnd() * 1280, rnd() * 720, 0.5 + rnd() * 1.4, 0, 7);
     sc.fill();
   }
 
@@ -566,15 +567,79 @@
   const isMobile = () => innerWidth <= 900;
   const fxCanvas = $("fx");
 
+  function drawFx(s, t) {
+    f.clearRect(0, 0, 1280, 720);
+    const g = seg(s, 0.4, 1.1) * (1 - seg(s, 2.8, 3.4));
+    if (g <= 0) return;
+    f.globalAlpha = g;
+    const p = cl((s - 1) / 1);
+    const x = 1120 - 480 * p;
+    const y = 40 + 570 * p * p * 0.4 + 570 * p * 0.6;
+    const hit = seg(s, 1.95, 2.35);
+    if (hit > 0) {
+      const gl = f.createRadialGradient(640, 610, 0, 640, 610, 420);
+      gl.addColorStop(0, `rgba(246,211,142,${0.5 * hit})`);
+      gl.addColorStop(0.4, `rgba(90,60,140,${0.28 * hit})`);
+      gl.addColorStop(1, "transparent");
+      f.fillStyle = gl;
+      f.fillRect(0, 0, 1280, 720);
+    }
+    f.fillStyle = "#07080c";
+    f.beginPath();
+    f.moveTo(0, 720);
+    for (let i = 0; i <= 64; i++) {
+      f.lineTo(i * 20, 640 + Math.sin(i * 0.23) * 18 + Math.sin(i * 1.7) * 4);
+    }
+    f.lineTo(1280, 720);
+    f.fill();
+
+    for (let i = 0; i < 6; i++) {
+      const k = cl(hit * 1.6 - i * 0.1);
+      if (k) {
+        f.strokeStyle = `rgba(246,211,142,${0.55 - i * 0.07})`;
+        f.lineWidth = 1.5;
+        f.beginPath();
+        f.ellipse(640, 620, (90 + i * 95) * k, (15 + i * 15) * k, 0, 0, 7);
+        f.stroke();
+      }
+    }
+    if (s > 1) {
+      if (hit < 1 && p > 0) {
+        const tr = f.createLinearGradient(x, y, x + 380, y - 430);
+        tr.addColorStop(0, `rgba(246,211,142,${0.85 * (1 - hit)})`);
+        tr.addColorStop(1, "transparent");
+        f.fillStyle = tr;
+        f.beginPath();
+        f.moveTo(x - 18, y - 14);
+        f.lineTo(x + 380, y - 430);
+        f.lineTo(x + 18, y + 15);
+        f.fill();
+      }
+      star(x, y, 36, p * 7);
+    }
+    if (hit) {
+      dust.forEach((d) => {
+        const u = (d[0] + t * 0.12) % 1;
+        f.fillStyle = `rgba(246,218,150,${(1 - u) * hit})`;
+        f.beginPath();
+        f.arc(640 + d[1] * u * 800, 615 - u * 260 * d[2], 1 + d[3] * 2, 0, 7);
+        f.fill();
+      });
+    }
+    f.globalAlpha = 1;
+  }
+
   function draw(s, t) {
     $("c0").style.backgroundPositionX = -t * 22 + "px";
     $("c1").style.backgroundPositionX = -t * 45 - 500 + "px";
     if (isMobile()) {
-      const maxDoc = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      const ms = (scrollY / maxDoc) * 2.5;
-      $("moon").style.transform = `translateY(${ms * 90}px) rotate(${t * 0.4}deg)`;
-      $("moon").style.opacity = Math.max(0.25, 1 - ms * 0.25);
-      f.clearRect(0, 0, 1280, 720);
+      const verseEl = $("verse");
+      const verseMid = verseEl ? verseEl.offsetTop + verseEl.offsetHeight * 0.35 : innerHeight;
+      const ms = cl(scrollY / Math.max(1, verseMid)) * 2.35;
+      const fadeOut = seg(scrollY, verseMid + 80, verseMid + 360) * 1.1;
+      $("moon").style.transform = `translateY(${ms * 75}px) rotate(${t * 0.4}deg)`;
+      $("moon").style.opacity = Math.max(0.2, 1 - ms * 0.3);
+      drawFx(ms + fadeOut, t);
       return;
     }
     $("moon").style.transform = `translateY(${(seg(s, 0.2, 1.3) - seg(s, 4.4, 4.6)) * 460}px) rotate(${t * 0.4}deg)`;
@@ -583,66 +648,7 @@
     $("home").style.opacity = 1 - seg(s, 0.3, 0.9);
     $("home").style.pointerEvents = s < 1.2 ? "auto" : "none";
 
-    f.clearRect(0, 0, 1280, 720);
-    const g = seg(s, 0.4, 1.1) * (1 - seg(s, 2.8, 3.4));
-    if (g > 0) {
-      f.globalAlpha = g;
-      const p = cl((s - 1) / 1);
-      const x = 1120 - 480 * p;
-      const y = 40 + 570 * p * p * 0.4 + 570 * p * 0.6;
-      const hit = seg(s, 1.95, 2.35);
-      if (hit > 0) {
-        const gl = f.createRadialGradient(640, 610, 0, 640, 610, 420);
-        gl.addColorStop(0, `rgba(246,211,142,${0.5 * hit})`);
-        gl.addColorStop(0.4, `rgba(90,60,140,${0.28 * hit})`);
-        gl.addColorStop(1, "transparent");
-        f.fillStyle = gl;
-        f.fillRect(0, 0, 1280, 720);
-      }
-      f.fillStyle = "#07080c";
-      f.beginPath();
-      f.moveTo(0, 720);
-      for (let i = 0; i <= 64; i++) {
-        f.lineTo(i * 20, 640 + Math.sin(i * 0.23) * 18 + Math.sin(i * 1.7) * 4);
-      }
-      f.lineTo(1280, 720);
-      f.fill();
-
-      for (let i = 0; i < 6; i++) {
-        const k = cl(hit * 1.6 - i * 0.1);
-        if (k) {
-          f.strokeStyle = `rgba(246,211,142,${0.55 - i * 0.07})`;
-          f.lineWidth = 1.5;
-          f.beginPath();
-          f.ellipse(640, 620, (90 + i * 95) * k, (15 + i * 15) * k, 0, 0, 7);
-          f.stroke();
-        }
-      }
-      if (s > 1) {
-        if (hit < 1 && p > 0) {
-          const tr = f.createLinearGradient(x, y, x + 380, y - 430);
-          tr.addColorStop(0, `rgba(246,211,142,${0.85 * (1 - hit)})`);
-          tr.addColorStop(1, "transparent");
-          f.fillStyle = tr;
-          f.beginPath();
-          f.moveTo(x - 18, y - 14);
-          f.lineTo(x + 380, y - 430);
-          f.lineTo(x + 18, y + 15);
-          f.fill();
-        }
-        star(x, y, 36, p * 7);
-      }
-      if (hit) {
-        dust.forEach((d) => {
-          const u = (d[0] + t * 0.12) % 1;
-          f.fillStyle = `rgba(246,218,150,${(1 - u) * hit})`;
-          f.beginPath();
-          f.arc(640 + d[1] * u * 800, 615 - u * 260 * d[2], 1 + d[3] * 2, 0, 7);
-          f.fill();
-        });
-      }
-      f.globalAlpha = 1;
-    }
+    drawFx(s, t);
 
     const v = seg(s, 2.2, 2.6) * (1 - seg(s, 2.85, 3.2));
     $("verse").style.opacity = v;

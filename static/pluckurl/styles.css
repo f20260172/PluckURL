@@ -797,7 +797,11 @@ input:focus, select:focus {
   }
 
   #verse {
-    padding: 28px 0 18px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 36px 0 24px;
     opacity: 1 !important;
     transform: none !important;
   }
