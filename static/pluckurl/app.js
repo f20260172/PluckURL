@@ -535,12 +535,15 @@
   // ---- Starfield, Shooting Star, PluckVerse & Scroll Timeline ----
   let R = 1;
   const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
-  const sc = $("stars").getContext("2d");
-  for (let i = 0; i < 900; i++) {
+  const starsCanvas = $("stars");
+  starsCanvas.width = 1440;
+  starsCanvas.height = 1440;
+  const sc = starsCanvas.getContext("2d");
+  for (let i = 0; i < 1200; i++) {
     const bright = 0.25 + rnd() * 0.75;
     sc.fillStyle = `rgba(226,232,255,${bright})`;
     sc.beginPath();
-    sc.arc(rnd() * 1280, rnd() * 720, 0.5 + rnd() * 1.4, 0, 7);
+    sc.arc(rnd() * 1440, rnd() * 1440, 0.6 + rnd() * 1.4, 0, 7);
     sc.fill();
   }
 

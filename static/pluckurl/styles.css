@@ -32,6 +32,7 @@ html, body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #0b0c10;
   pointer-events: none;
@@ -758,7 +759,7 @@ input:focus, select:focus {
     font-size: 13px;
   }
 
-  .l {
+  #w > .l {
     position: relative !important;
     inset: auto !important;
   }
