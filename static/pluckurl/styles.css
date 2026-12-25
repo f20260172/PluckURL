@@ -771,48 +771,35 @@ input:focus, select:focus {
   }
 
   #home {
-    min-height: calc(100vh - 110px);
+    min-height: auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 18px;
+    gap: 12px;
+    padding: 20px 0 18px;
     opacity: 1 !important;
     transform: none !important;
     pointer-events: auto !important;
   }
 
   #home > .c:nth-child(2) {
-    font-size: clamp(54px, 16vw, 92px) !important;
+    font-size: clamp(50px, 15vw, 84px) !important;
     line-height: 1.05;
   }
 
   #home > .c:nth-child(1),
   #home > .c:nth-child(3) {
-    font-size: 16px !important;
+    font-size: 15px !important;
   }
 
   #home > .c:nth-child(4) {
     font-size: 13px !important;
-    margin-top: 18px;
+    margin-top: 4px;
   }
 
   #verse {
-    min-height: 260px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 36px 0 24px;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  #verse > .c:nth-child(1) {
-    font-size: 22px !important;
-  }
-
-  #verse > .c:nth-child(2) {
-    font-size: clamp(44px, 13vw, 72px) !important;
+    display: none !important;
   }
 
   #pluck {
@@ -820,8 +807,8 @@ input:focus, select:focus {
     transform: none !important;
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    margin-top: 12px;
+    gap: 16px;
+    margin-top: 6px;
   }
 
   #ttl {
@@ -857,12 +844,16 @@ input:focus, select:focus {
 
   #past {
     visibility: visible !important;
-    margin-top: 34px;
+    margin-top: 28px;
+    width: 100%;
   }
 
   #ph-wrap {
     position: relative;
     top: auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
     opacity: 1 !important;
     transform: none !important;
     margin-bottom: 14px;
@@ -873,7 +864,7 @@ input:focus, select:focus {
   }
 
   #ph span {
-    font-size: 40px;
+    font-size: 36px;
   }
 
   .past-toolbar {
@@ -881,7 +872,10 @@ input:focus, select:focus {
     top: auto;
     left: auto;
     right: auto;
+    width: 100%;
+    display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 10px;
     opacity: 1 !important;
     transform: none !important;
@@ -892,6 +886,7 @@ input:focus, select:focus {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    width: 100%;
   }
 
   .item {
@@ -905,16 +900,28 @@ input:focus, select:focus {
     transform: none !important;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .item-info {
+    max-width: 100%;
+    width: 100%;
   }
 
   .item h4 {
-    font-size: 19px;
+    font-size: 18px;
     word-break: break-word;
+  }
+
+  .item p {
+    white-space: normal;
+    word-break: break-all;
   }
 
   .item-actions {
     position: static;
+    width: 100%;
     max-width: 100%;
     justify-content: flex-start;
   }
@@ -923,5 +930,23 @@ input:focus, select:focus {
     position: static;
     width: 96px;
     height: 96px;
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  nav b {
+    display: none;
+  }
+  nav .m {
+    margin-left: 8px;
+    gap: 10px;
+  }
+  nav .m a {
+    font-size: 12px;
+  }
+  #now {
+    padding: 0 12px;
+    font-size: 12px;
   }
 }
