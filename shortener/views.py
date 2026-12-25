@@ -85,6 +85,114 @@ def popular_dashboard(request):
 
 
 @require_GET
+def analytics_page(request, short_code: str | None = None):
+    all_links = list(ShortLink.objects.filter(is_flagged=False).order_by("-click_count", "-created_at")[:50])
+    selected = None
+    if short_code:
+        selected = get_object_or_404(ShortLink, short_code=short_code)
+    elif all_links:
+        selected = all_links[0]
+
+    today = timezone.now().date()
+    start_14 = today - timedelta(days=13)
+
+    daily_bars = []
+    clicks_14d = 0
+    clicks_today = 0
+    top_referrer = "Direct"
+    referrers = []
+    devices = []
+    countries = []
+    expires_label = "Never"
+
+    if selected:
+        daily_qs = (
+            ClickEvent.objects.filter(link=selected, clicked_at__date__gte=start_14)
+            .annotate(day=TruncDate("clicked_at"))
+            .values("day")
+            .annotate(count=Count("id"))
+        )
+        daily_map = {row["day"]: row["count"] for row in daily_qs}
+        raw_counts = [daily_map.get(start_14 + timedelta(days=i), 0) for i in range(14)]
+        max_bar = max(1, *raw_counts)
+
+        for i in range(14):
+            d = start_14 + timedelta(days=i)
+            cnt = raw_counts[i]
+            clicks_14d += cnt
+            if d == today:
+                clicks_today = cnt
+            daily_bars.append({
+                "date": d.strftime("%d %b"),
+                "count": cnt,
+                "height_pct": max(6, int((cnt / max_bar) * 100)) if cnt > 0 else 4,
+                "is_today": d == today,
+            })
+
+        total_events = ClickEvent.objects.filter(link=selected).count()
+        ref_qs = (
+            ClickEvent.objects.filter(link=selected)
+            .values("referrer")
+            .annotate(count=Count("id"))
+            .order_by("-count")[:6]
+        )
+        for idx, r in enumerate(ref_qs):
+            if idx == 0:
+                top_referrer = r["referrer"]
+            share = round((r["count"] / total_events) * 100) if total_events else 0
+            referrers.append({"source": r["referrer"], "clicks": r["count"], "share": f"{share}%"})
+
+        devices = list(
+            ClickEvent.objects.filter(link=selected)
+            .values("device_type")
+            .annotate(count=Count("id"))
+            .order_by("-count")[:5]
+        )
+        countries = list(
+            ClickEvent.objects.filter(link=selected)
+            .values("country")
+            .annotate(count=Count("id"))
+            .order_by("-count")[:5]
+        )
+
+        if selected.expires_at:
+            delta = selected.expires_at - timezone.now()
+            if delta.total_seconds() <= 0:
+                expires_label = "Expired"
+            elif delta.days >= 1:
+                expires_label = f"{delta.days} day{'s' if delta.days != 1 else ''}"
+            else:
+                hours = max(1, int(delta.total_seconds() // 3600))
+                expires_label = f"{hours} hr{'s' if hours != 1 else ''}"
+        elif selected.max_clicks is not None:
+            left = max(0, selected.max_clicks - selected.click_count)
+            expires_label = f"{left} clicks left"
+
+    scheme = "https" if request.is_secure() else "http"
+    host = request.get_host()
+    short_url = f"{scheme}://{host}/{selected.short_code}" if selected else ""
+
+    return render(
+        request,
+        "shortener/analytics.html",
+        {
+            "primary_domain": getattr(settings, "PRIMARY_DOMAIN", "pluckurl.com"),
+            "all_links": all_links,
+            "selected": selected,
+            "short_url": short_url,
+            "clicks_14d": clicks_14d,
+            "clicks_today": clicks_today,
+            "top_referrer": top_referrer,
+            "expires_label": expires_label,
+            "daily_bars": daily_bars,
+            "referrers": referrers,
+            "devices": devices,
+            "countries": countries,
+        },
+    )
+
+
+@require_GET
 def api_health(request):
     db_ok = True
     cache_ok = True

@@ -169,7 +169,10 @@
           <button type="button" data-filter="popular">Popular</button>
           <button type="button" data-filter="archived">Archived</button>
         </div>
-        <a href="/popular/" class="btn-chip" style="height:34px;padding:0 16px;">Full Popular Dashboard ↗</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/analytics/" class="btn-chip" style="height:34px;padding:0 16px;">Analytics Page ↗</a>
+          <a href="/popular/" class="btn-chip" style="height:34px;padding:0 16px;">Popular Dashboard ↗</a>
+        </div>
       </div>
 
       <div id="list" class="l"></div>
@@ -193,6 +196,7 @@
         <a data-s="0">Home</a>
         <a data-s="3.8">Pluck</a>
         <a data-s="5.6">Past Links</a>
+        <a href="/analytics/" onclick="event.stopPropagation()">Analytics</a>
       </div>
       <button type="button" id="now">Pluck Now</button>
     </nav>

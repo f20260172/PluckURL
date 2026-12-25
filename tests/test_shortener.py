@@ -62,6 +62,11 @@ class PluckURLTests(TestCase):
         self.assertTrue(any(r["referrer"] == "google.com" for r in an_data["referrers"]))
         self.assertTrue(any(d["device_type"] == "Mobile" for d in an_data["devices"]))
 
+        # Dedicated analytics & popular pages render cleanly
+        self.assertEqual(self.client.get("/analytics/").status_code, 200)
+        self.assertEqual(self.client.get(f"/analytics/{code}/").status_code, 200)
+        self.assertEqual(self.client.get("/popular/").status_code, 200)
+
     def test_custom_alias_validation_conflict_and_reserved_words(self):
         # Too short
         chk_short = self.client.get("/api/check-alias/?alias=abc")
