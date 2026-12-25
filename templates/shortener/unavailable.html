@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Unavailable — PluckURL</title>
+  <link rel="stylesheet" href="{% static 'pluckurl/styles.css' %}">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .box { max-width: 500px; text-align: center; background: rgba(13,14,20,0.94); border: 1px solid #6a58d8; border-radius: 24px; padding: 36px; }
+    h1 { font-size: 44px; color: #f2d07c; margin-bottom: 12px; }
+    p { color: #d3d5e4; font-size: 16px; line-height: 1.5; margin-bottom: 22px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Link Unavailable</h1>
+    <p>The short link <code>/{{ short_code }}</code> does not exist, has expired, reached its click cap, or was archived.</p>
+    <a href="/" class="btn-chip" style="height:40px;padding:0 22px;font-size:14px;">Return to PluckURL</a>
+  </div>
+</body>
+</html>

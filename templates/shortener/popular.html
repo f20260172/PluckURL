@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popular Links — PluckURL</title>
+  <link rel="stylesheet" href="{% static 'pluckurl/styles.css' %}">
+  <style>
+    body { overflow-y: auto; padding: 36px 20px; }
+    .dash { max-width: 960px; margin: 0 auto; background: rgba(13,14,20,0.92); border: 1px solid #3a3266; border-radius: 22px; padding: 28px; }
+    .dash-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .dash-head h1 { font-size: 40px; background: linear-gradient(#f0cf85,#c6965c); -webkit-background-clip: text; color: transparent; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #26283a; font-size: 14px; }
+    th { color: #b5b8cc; font-weight: 600; }
+    td a { color: #f2d07c; text-decoration: none; }
+    .dest { max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d3d5e4; }
+  </style>
+</head>
+<body>
+  <div class="dash">
+    <div class="dash-head">
+      <h1>Popular Links</h1>
+      <a href="/" class="btn-chip" style="height:36px;padding:0 18px;">← Back to PluckURL</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Short Code</th>
+          <th>Destination</th>
+          <th>Clicks</th>
+          <th>Last Clicked</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for link in links %}
+        <tr>
+          <td><a href="/{{ link.short_code }}" target="_blank" rel="noopener">/{{ link.short_code }}</a></td>
+          <td class="dest" title="{{ link.long_url }}">{{ link.long_url }}</td>
+          <td>{{ link.click_count }}</td>
+          <td>{% if link.last_clicked_at %}{{ link.last_clicked_at|date:"d M Y H:i" }}{% else %}Never{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="color:#999;">No links created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

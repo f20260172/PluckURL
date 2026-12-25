@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+db.sqlite3
+staticfiles/
+.env
+.DS_Store
+*.log
+/tmp/
+Screen Recording*
+PluckURL_demo.mp4
+pluckurl.html
+Seniors Task 2 Backend - Google Docs.pdf

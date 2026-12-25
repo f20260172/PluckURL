@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PluckURL — Short Links &amp; Custom QR</title>
+  <link rel="stylesheet" href="{% static 'pluckurl/styles.css' %}">
+</head>
+<body>
+  <div id="space"></div>
+
+  <div id="w"
+       data-primary-domain="{{ primary_domain }}"
+       data-min-alias="{{ min_alias_length }}">
+    <div class="l" id="sky">
+      <canvas id="stars" width="1280" height="720" class="l"></canvas>
+      <img id="moon" src="{% static 'pluckurl/moon.webp' %}" alt="Moon">
+      <div class="cl" id="c0" style="background-image:url('{% static 'pluckurl/cloud0.webp' %}')"></div>
+      <div class="cl" id="c1" style="background-image:url('{% static 'pluckurl/cloud1.webp' %}')"></div>
+    </div>
+
+    <canvas id="fx" class="l" width="1280" height="720"></canvas>
+
+    <!-- Section 1: Hero -->
+    <div class="l" id="home">
+      <div class="c" style="top:172px;font-size:23px;color:#e7e9f3">
+        <span class="hero-scrim">Introducing... a new way to shorten links</span>
+      </div>
+      <div class="c" style="top:232px;font-size:172px;text-shadow:0 8px 36px rgba(0,0,0,0.65)">PluckURL</div>
+      <div class="c" style="top:468px;font-size:22px;color:#e7e9f3">
+        <span class="hero-scrim">Long links in. Short links out.</span>
+      </div>
+      <div class="c" style="top:656px;font-size:14px;letter-spacing:2px">
+        <span class="hero-scrim">Scroll to pluck ↓</span>
+      </div>
+    </div>
+
+    <!-- Section 2: PluckVerse Transition -->
+    <div class="l" id="verse">
+      <div class="c" style="top:170px;font-size:44px;letter-spacing:5px;color:#e6e8f2">Entering the</div>
+      <div class="c" style="top:225px;font-size:168px">PluckVerse</div>
+    </div>
+
+    <!-- Section 3: Pluck URL & QR Builder -->
+    <div class="l" id="pluck">
+      <div class="c" id="ttl" style="top:112px;font-size:58px;font-weight:600;text-shadow:0 6px 24px rgba(0,0,0,0.75)">Pluck URL to:</div>
+
+      <!-- Left Card: URL Shortener -->
+      <div class="card" id="cu" style="left:64px">
+        <h3>
+          <span>URL</span>
+          <span class="badge-pill">Rate Limit: {{ rate_limit_max }}/{{ rate_limit_window }}s</span>
+        </h3>
+
+        <label for="lu">Long URL *</label>
+        <div class="url-input-wrap">
+          <input id="lu" type="url" placeholder="https://www.example.com/long/path" autocomplete="off">
+          <button type="button" class="btn-ghost" id="btn-unfurl" title="Check safety &amp; preview">Safety Check</button>
+        </div>
+
+        <div id="unfurl-box"></div>
+
+        <div class="row">
+          <div>
+            <label for="dom">Domain</label>
+            <select id="dom">
+              <option value="{{ primary_domain }}">{{ primary_domain }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="al">Alias (optional)</label>
+            <input id="al" type="text" placeholder="At least {{ min_alias_length }} chars (e.g. mathsfest)" autocomplete="off">
+          </div>
+        </div>
+
+        <button type="button" class="adv-toggle" id="toggle-adv">+ Expiration date &amp; click cap (optional)</button>
+        <div id="adv-fields">
+          <div>
+            <label for="exp">Expires at</label>
+            <input id="exp" type="datetime-local">
+          </div>
+          <div>
+            <label for="cap">Max clicks</label>
+            <input id="cap" type="number" min="1" placeholder="Unlimited">
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="pb">Pluck Link</button>
+        <small id="msg" class="status-line">Alias must be at least {{ min_alias_length }} characters.</small>
+
+        <div id="post-create-bar">
+          <div class="post-url-text" id="post-url-text"></div>
+          <div class="post-actions">
+            <button type="button" class="btn-chip" id="btn-post-copy">Copy</button>
+            <button type="button" class="btn-chip" id="btn-post-qr-png">Download QR (PNG)</button>
+            <button type="button" class="btn-chip" id="btn-post-qr-svg">Download QR (SVG)</button>
+            <a class="btn-chip" id="btn-post-open" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          </div>
+        </div>
+
+        <small class="legal-note">Protected against SSRF, private IPs, and redirect loops.</small>
+      </div>
+
+      <!-- Right Card: Custom QR Generator -->
+      <div class="card" id="cq" style="left:660px">
+        <h3>
+          <span>QR</span>
+          <span class="contrast-pill" id="qr-contrast-pill">Contrast 21.0:1 ✓</span>
+        </h3>
+
+        <label for="qu">Long URL *</label>
+        <input id="qu" type="url" placeholder="Paste long URL here" autocomplete="off">
+
+        <div class="qr-stage">
+          <div id="qr"></div>
+          <div class="qr-controls">
+            <div>
+              <label for="qr-ec">Error Level</label>
+              <select id="qr-ec">
+                <option value="L">L (7%)</option>
+                <option value="M" selected>M (15%)</option>
+                <option value="Q">Q (25%)</option>
+                <option value="H">H (30% - Logo)</option>
+              </select>
+            </div>
+            <div>
+              <label for="qr-logo">Center Mark</label>
+              <select id="qr-logo">
+                <option value="none">None</option>
+                <option value="star">Pluck Star ✦</option>
+                <option value="p">Pluck P</option>
+              </select>
+            </div>
+            <div>
+              <label for="qr-fg">Foreground</label>
+              <input id="qr-fg" type="color" value="#0b0c10">
+            </div>
+            <div>
+              <label for="qr-bg">Background</label>
+              <input id="qr-bg" type="color" value="#ffffff">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="qb">Generate QR Code</button>
+        <div class="post-actions" style="margin-top:10px">
+          <button type="button" class="btn-chip" id="btn-qr-png">Download PNG</button>
+          <button type="button" class="btn-chip" id="btn-qr-svg">Download SVG</button>
+        </div>
+        <small id="qm" class="status-line">Customize error correction, contrast, or center mark.</small>
+      </div>
+    </div>
+
+    <!-- Section 4: Past Links -->
+    <div class="l" id="past">
+      <div id="ph-wrap">
+        <div id="ph"><span>Past Links</span></div>
+      </div>
+
+      <div class="past-toolbar" id="past-toolbar">
+        <div class="filter-tabs">
+          <button type="button" class="active" data-filter="active">Active</button>
+          <button type="button" data-filter="popular">Popular</button>
+          <button type="button" data-filter="archived">Archived</button>
+        </div>
+        <a href="/popular/" class="btn-chip" style="height:34px;padding:0 16px;">Full Popular Dashboard ↗</a>
+      </div>
+
+      <div id="list" class="l"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav>
+      <svg width="38" height="46" viewBox="1150 60 340 430" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="1170" y1="470" x2="1420" y2="130" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#9b4fd8"/>
+            <stop offset=".6" stop-color="#6a63e8"/>
+            <stop offset="1" stop-color="#52a8cc"/>
+          </linearGradient>
+        </defs>
+        <path fill="none" stroke="url(#g)" stroke-width="44" stroke-linecap="round" d="M1191 461V222C1191 165 1232 126 1288 126M1296 232C1262 232 1240 254 1240 285C1240 320 1262 338 1297 338C1355 338 1394 302 1394 250C1394 229 1388 212 1376 196"/>
+        <path fill="#f2d07c" d="M1403 64Q1418 128 1483 143Q1418 160 1403 223Q1388 160 1323 143Q1388 128 1403 64"/>
+      </svg>
+      <b>PluckURL</b>
+      <div class="m">
+        <a data-s="0">Home</a>
+        <a data-s="3.8">Pluck</a>
+        <a data-s="5.6">Past Links</a>
+      </div>
+      <button type="button" id="now">Pluck Now</button>
+    </nav>
+  </div>
+
+  <!-- Analytics Modal -->
+  <div class="modal-backdrop" id="modal-analytics">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="an-title">Analytics</h3>
+        <button type="button" class="modal-close" data-close="modal-analytics">×</button>
+      </div>
+      <div id="an-summary" style="color:#f2d07c;font-size:15px;"></div>
+      <div class="spark-wrap">
+        <div style="font-size:12px;color:#a9adc4;margin-bottom:6px;">7-Day Click Trend</div>
+        <div id="an-spark"></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="stat-box">
+          <h5>Top Referrers</h5>
+          <div id="an-ref"></div>
+        </div>
+        <div class="stat-box">
+          <h5>Devices &amp; Countries</h5>
+          <div id="an-dev"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Link Modal -->
+  <div class="modal-backdrop" id="modal-edit">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="ed-title">Edit Link</h3>
+        <button type="button" class="modal-close" data-close="modal-edit">×</button>
+      </div>
+      <input type="hidden" id="ed-code">
+      <label for="ed-url">Destination URL</label>
+      <input id="ed-url" type="url">
+      <div class="row" style="margin-top:10px">
+        <div>
+          <label for="ed-exp">Expires at</label>
+          <input id="ed-exp" type="datetime-local">
+        </div>
+        <div>
+          <label for="ed-cap">Max clicks</label>
+          <input id="ed-cap" type="number" min="1" placeholder="Unlimited">
+        </div>
+      </div>
+      <small id="ed-msg" class="status-line"></small>
+      <button type="button" class="primary-btn" id="ed-save" style="width:100%;height:44px;margin-top:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Report Abuse Modal -->
+  <div class="modal-backdrop" id="modal-report">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="rp-title">Report Abuse</h3>
+        <button type="button" class="modal-close" data-close="modal-report">×</button>
+      </div>
+      <input type="hidden" id="rp-code">
+      <label for="rp-reason">Reason</label>
+      <select id="rp-reason">
+        <option value="phishing">Phishing / Credential Harvesting</option>
+        <option value="malware">Malware / Harmful Download</option>
+        <option value="spam">Spam / Misleading Redirect</option>
+        <option value="harassment">Abuse or Illegal Content</option>
+        <option value="other">Other</option>
+      </select>
+      <label for="rp-details" style="margin-top:10px;display:block">Details (optional)</label>
+      <input id="rp-details" type="text" placeholder="Describe the issue...">
+      <small id="rp-msg" class="status-line"></small>
+      <button type="button" class="primary-btn" id="rp-submit" style="width:100%;height:44px;margin-top:12px;">Submit Report</button>
+    </div>
+  </div>
+
+  <script src="{% static 'pluckurl/qrcode.js' %}"></script>
+  <script src="{% static 'pluckurl/app.js' %}"></script>
+</body>
+</html>
