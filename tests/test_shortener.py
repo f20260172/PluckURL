@@ -2,6 +2,7 @@ import json
 from datetime import timedelta
 from unittest.mock import patch
 
+import jwt
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
@@ -174,3 +175,32 @@ class PluckURLTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertTrue(res.json()["safe"])
         self.assertEqual(res.json()["title"], "Example Domain")
+
+    @override_settings(SUPABASE_JWT_SECRET="test-supabase-jwt-secret-key-at-least-32-bytes")
+    def test_supabase_jwt_ownership(self):
+        secret = "test-supabase-jwt-secret-key-at-least-32-bytes"
+        tok_u1 = jwt.encode({"sub": "user-uuid-1", "aud": "authenticated"}, secret, algorithm="HS256")
+        tok_u2 = jwt.encode({"sub": "user-uuid-2", "aud": "authenticated"}, secret, algorithm="HS256")
+
+        res = self._post_json(
+            "/api/links/",
+            {"long_url": "https://example.com/sb1", "alias": "supalink1"},
+            headers={"HTTP_AUTHORIZATION": f"Bearer {tok_u1}"},
+        )
+        self.assertEqual(res.status_code, 201)
+
+        # Different Supabase user cannot edit
+        res_forbid = self._patch_json(
+            "/api/links/supalink1/",
+            {"long_url": "https://example.com/hijack"},
+            headers={"HTTP_AUTHORIZATION": f"Bearer {tok_u2}"},
+        )
+        self.assertEqual(res_forbid.status_code, 403)
+
+        # Same Supabase user can edit
+        res_ok = self._patch_json(
+            "/api/links/supalink1/",
+            {"long_url": "https://example.com/sb2"},
+            headers={"HTTP_AUTHORIZATION": f"Bearer {tok_u1}"},
+        )
+        self.assertEqual(res_ok.status_code, 200)

@@ -83,6 +83,7 @@ def create_short_link(
     expires_at=None,
     max_clicks: int | None = None,
     owner_token: str = "",
+    supabase_user_id: str = "",
     request_host: str | None = None,
 ) -> ShortLink:
     long_url = validate_destination_url(long_url, request_host=request_host)
@@ -105,6 +106,7 @@ def create_short_link(
                     expires_at=expires_at,
                     max_clicks=max_clicks,
                     owner_token=owner_token,
+                    supabase_user_id=supabase_user_id,
                 )
         except IntegrityError as exc:
             raise ValidationError("That alias is already taken. Try another.") from exc
@@ -124,6 +126,7 @@ def create_short_link(
                     expires_at=expires_at,
                     max_clicks=max_clicks,
                     owner_token=owner_token,
+                    supabase_user_id=supabase_user_id,
                 )
             cache_link(link)
             return link

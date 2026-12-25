@@ -1,6 +1,7 @@
 import json
 from datetime import timedelta
 
+import jwt
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -34,7 +35,35 @@ def _get_owner_token(request) -> str:
     ).strip()
 
 
-def _serialize_link(link: ShortLink, request, owner_token: str = "") -> dict:
+def _get_supabase_user_id(request) -> str:
+    secret = getattr(settings, "SUPABASE_JWT_SECRET", "")
+    if not secret:
+        return ""
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return ""
+    token = auth.split(" ", 1)[1].strip()
+    if not token:
+        return ""
+    try:
+        payload = jwt.decode(
+            token,
+            secret,
+            algorithms=["HS256"],
+            audience="authenticated",
+        )
+        return str(payload.get("sub") or "")
+    except jwt.PyJWTError:
+        return ""
+
+
+def _is_link_owner(link: ShortLink, owner_token: str, supabase_uid: str) -> bool:
+    if link.supabase_user_id:
+        return bool(supabase_uid) and link.supabase_user_id == supabase_uid
+    return (not link.owner_token) or (bool(owner_token) and link.owner_token == owner_token)
+
+
+def _serialize_link(link: ShortLink, request, owner_token: str = "", supabase_uid: str = "") -> dict:
     scheme = "https" if request.is_secure() else "http"
     host = request.get_host() if hasattr(request, "get_host") else "localhost:8000"
     short_url = f"{scheme}://{host}/{link.short_code}"
@@ -55,7 +84,7 @@ def _serialize_link(link: ShortLink, request, owner_token: str = "") -> dict:
         "is_expired": link.is_expired(),
         "created_at": link.created_at.isoformat(),
         "last_clicked_at": link.last_clicked_at.isoformat() if link.last_clicked_at else None,
-        "is_owner": (not link.owner_token) or (bool(owner_token) and link.owner_token == owner_token),
+        "is_owner": _is_link_owner(link, owner_token, supabase_uid),
     }
 
 
@@ -74,6 +103,8 @@ def index(request):
         "min_alias_length": getattr(settings, "MIN_ALIAS_LENGTH", 5),
         "rate_limit_max": getattr(settings, "RATE_LIMIT_MAX_REQUESTS", 20),
         "rate_limit_window": getattr(settings, "RATE_LIMIT_WINDOW_SECONDS", 60),
+        "supabase_url": getattr(settings, "SUPABASE_URL", ""),
+        "supabase_anon_key": getattr(settings, "SUPABASE_ANON_KEY", ""),
     }
     return render(request, "shortener/index.html", context)
 
@@ -230,6 +261,7 @@ def api_check_alias(request):
 @require_http_methods(["GET", "POST"])
 def api_links_collection(request):
     owner_token = _get_owner_token(request)
+    supabase_uid = _get_supabase_user_id(request)
 
     if request.method == "GET":
         include_archived = request.GET.get("include_archived") == "1"
@@ -241,7 +273,7 @@ def api_links_collection(request):
             qs = qs.order_by("-click_count", "-created_at")
         else:
             qs = qs.order_by("-created_at")
-        links = [_serialize_link(link, request, owner_token) for link in qs[:50]]
+        links = [_serialize_link(link, request, owner_token, supabase_uid) for link in qs[:50]]
         return JsonResponse({"links": links})
 
     # POST: Create new short link
@@ -295,6 +327,7 @@ def api_links_collection(request):
             expires_at=expires_at,
             max_clicks=max_clicks,
             owner_token=owner_token,
+            supabase_user_id=supabase_uid,
             request_host=request.get_host(),
         )
     except ValidationError as exc:
@@ -302,7 +335,7 @@ def api_links_collection(request):
         status_code = 409 if "already taken" in msg.lower() else 400
         return JsonResponse({"error": msg}, status=status_code)
 
-    payload = _serialize_link(link, request, owner_token)
+    payload = _serialize_link(link, request, owner_token, supabase_uid)
     payload["owner_token"] = owner_token
     payload["rate_limit_remaining"] = remaining
     resp = JsonResponse(payload, status=201)
@@ -314,8 +347,9 @@ def api_links_collection(request):
 def api_link_detail(request, short_code: str):
     link = get_object_or_404(ShortLink, short_code=short_code)
     owner_token = _get_owner_token(request)
+    supabase_uid = _get_supabase_user_id(request)
 
-    if link.owner_token and link.owner_token != owner_token:
+    if not _is_link_owner(link, owner_token, supabase_uid):
         return JsonResponse({"error": "You do not have permission to modify this link."}, status=403)
 
     if request.method == "DELETE":
@@ -361,7 +395,7 @@ def api_link_detail(request, short_code: str):
 
     link.save()
     invalidate_link_cache(short_code)
-    return JsonResponse(_serialize_link(link, request, owner_token))
+    return JsonResponse(_serialize_link(link, request, owner_token, supabase_uid))
 
 
 @require_GET

@@ -13,6 +13,7 @@ class ShortLink(models.Model):
     is_archived = models.BooleanField(default=False)
     is_flagged = models.BooleanField(default=False)
     owner_token = models.CharField(max_length=64, db_index=True, blank=True)
+    supabase_user_id = models.CharField(max_length=64, db_index=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_clicked_at = models.DateTimeField(null=True, blank=True)
 

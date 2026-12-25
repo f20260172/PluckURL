@@ -25,7 +25,9 @@
   <!-- Foreground UI stage (scales to fit safely inside any viewport) -->
   <div id="w"
        data-primary-domain="{{ primary_domain }}"
-       data-min-alias="{{ min_alias_length }}">
+       data-min-alias="{{ min_alias_length }}"
+       data-supabase-url="{{ supabase_url }}"
+       data-supabase-key="{{ supabase_anon_key }}">
 
     <!-- Section 1: Hero -->
     <div class="l" id="home">
@@ -198,7 +200,10 @@
         <a data-s="5.6">Past Links</a>
         <a href="/analytics/" onclick="event.stopPropagation()">Analytics</a>
       </div>
-      <button type="button" id="now">Pluck Now</button>
+      <div class="nav-right">
+        <button type="button" id="auth-btn" class="btn-chip" style="display:none;height:40px;padding:0 16px;">Sign in with Google</button>
+        <button type="button" id="now">Pluck Now</button>
+      </div>
     </nav>
   </div>
 
@@ -275,6 +280,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="{% static 'pluckurl/qrcode.js' %}"></script>
   <script src="{% static 'pluckurl/app.js' %}"></script>
 </body>

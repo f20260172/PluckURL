@@ -145,6 +145,11 @@ REDIRECT_CACHE_TTL = int(os.environ.get("REDIRECT_CACHE_TTL", "300"))
 ALLOW_PRIVATE_IPS = _env_bool("ALLOW_PRIVATE_IPS", False)
 MIN_ALIAS_LENGTH = int(os.environ.get("MIN_ALIAS_LENGTH", "5"))
 
+# Supabase Auth (Google OAuth)
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+SUPABASE_JWT_SECRET = os.environ.get("SUPABASE_JWT_SECRET", "").strip()
+
 # Security headers when running behind HTTPS in production
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

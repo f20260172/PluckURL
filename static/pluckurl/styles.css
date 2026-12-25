@@ -165,8 +165,15 @@ button:active {
   transform: scale(0.98);
 }
 
-#now {
+.nav-right {
   margin-left: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#now {
   position: relative;
   height: 46px;
   padding: 0 30px;

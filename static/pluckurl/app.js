@@ -9,6 +9,10 @@
 
   const stage = $("w");
   const minAliasLen = parseInt(stage?.dataset.minAlias || "5", 10);
+  const supabaseUrl = (stage?.dataset.supabaseUrl || "").trim();
+  const supabaseKey = (stage?.dataset.supabaseKey || "").trim();
+  let sbClient = null;
+  let sbAccessToken = "";
   let currentLinks = [];
   let currentFilter = "active";
   let lastCreatedLink = null;
@@ -30,11 +34,54 @@
   }
 
   function apiHeaders() {
-    return {
+    const headers = {
       "Content-Type": "application/json",
       "X-CSRFToken": getCookie("csrftoken"),
       "X-Owner-Token": getOwnerToken(),
     };
+    if (sbAccessToken) {
+      headers["Authorization"] = `Bearer ${sbAccessToken}`;
+    }
+    return headers;
+  }
+
+  // ---- Supabase Google OAuth ----
+  function updateAuthButton(session) {
+    const btn = $("auth-btn");
+    if (!btn || !sbClient) return;
+    btn.style.display = "inline-flex";
+    if (session?.user) {
+      sbAccessToken = session.access_token || "";
+      const label = session.user.user_metadata?.full_name || session.user.email || "Account";
+      btn.textContent = `${label.split(" ")[0]} · Sign out`;
+      btn.onclick = async () => {
+        await sbClient.auth.signOut();
+        sbAccessToken = "";
+        updateAuthButton(null);
+        loadLinks();
+      };
+    } else {
+      sbAccessToken = "";
+      btn.textContent = "Sign in with Google";
+      btn.onclick = async () => {
+        await sbClient.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin },
+        });
+      };
+    }
+  }
+
+  if (supabaseUrl && supabaseKey && window.supabase?.createClient) {
+    sbClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+    sbClient.auth.getSession().then(({ data }) => {
+      updateAuthButton(data?.session || null);
+      if (data?.session) loadLinks();
+    });
+    sbClient.auth.onAuthStateChange((_event, session) => {
+      updateAuthButton(session || null);
+      loadLinks();
+    });
   }
 
   // ---- QR Code Builder & Contrast Checker ----
@@ -332,9 +379,9 @@
     if (currentFilter === "popular") params.set("sort", "popular");
 
     try {
-      const res = await fetch(`/api/links/?${params.toString()}`, {
-        headers: { "X-Owner-Token": getOwnerToken() },
-      });
+      const headers = { "X-Owner-Token": getOwnerToken() };
+      if (sbAccessToken) headers["Authorization"] = `Bearer ${sbAccessToken}`;
+      const res = await fetch(`/api/links/?${params.toString()}`, { headers });
       const data = await res.json();
       let list = data.links || [];
       if (currentFilter === "archived") {
