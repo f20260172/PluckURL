@@ -60,13 +60,15 @@
     return (bright + 0.05) / (dark + 0.05);
   }
 
+  const DEFAULT_QR_URL = "https://pluck-url.vercel.app/";
+
   function buildQrSvg(text, opts = {}) {
     const ec = opts.ec || "M";
     const fg = opts.fg || "#0b0c10";
     const bg = opts.bg || "#ffffff";
     const logo = opts.logo || "none";
     const q = qrcode(0, ec);
-    q.addData(text || "https://pluckurl.com");
+    q.addData(text || DEFAULT_QR_URL);
     q.make();
 
     const count = q.getModuleCount();
@@ -143,7 +145,7 @@
     pill.textContent = `Contrast ${ratio.toFixed(1)}:1 ${ratio >= 3 ? "✓" : "⚠ Low"}`;
     pill.classList.toggle("warn", ratio < 3);
 
-    const target = $("qu").value.trim() || "https://pluckurl.com";
+    const target = $("qu").value.trim() || DEFAULT_QR_URL;
     $("qr").style.background = opts.bg;
     $("qr").innerHTML = buildQrSvg(target, opts);
   }
@@ -171,12 +173,12 @@
   };
 
   $("btn-qr-svg").onclick = () => {
-    const u = $("qu").value.trim() || "https://pluckurl.com";
+    const u = $("qu").value.trim() || DEFAULT_QR_URL;
     downloadSvg(buildQrSvg(u, getQrOptions()), "pluckurl-qr.svg");
   };
 
   $("btn-qr-png").onclick = () => {
-    const u = $("qu").value.trim() || "https://pluckurl.com";
+    const u = $("qu").value.trim() || DEFAULT_QR_URL;
     downloadPngFromSvg(buildQrSvg(u, getQrOptions()), "pluckurl-qr.png");
   };
 
@@ -561,9 +563,20 @@
     f.restore();
   }
 
+  const isMobile = () => innerWidth <= 900;
+  const fxCanvas = $("fx");
+
   function draw(s, t) {
     $("c0").style.backgroundPositionX = -t * 22 + "px";
     $("c1").style.backgroundPositionX = -t * 45 - 500 + "px";
+    if (isMobile()) {
+      const maxDoc = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const ms = (scrollY / maxDoc) * 2.5;
+      $("moon").style.transform = `translateY(${ms * 90}px) rotate(${t * 0.4}deg)`;
+      $("moon").style.opacity = Math.max(0.25, 1 - ms * 0.25);
+      f.clearRect(0, 0, 1280, 720);
+      return;
+    }
     $("moon").style.transform = `translateY(${(seg(s, 0.2, 1.3) - seg(s, 4.4, 4.6)) * 460}px) rotate(${t * 0.4}deg)`;
     $("moon").style.opacity = 1 - seg(s, 0.6, 1.3) + seg(s, 4.6, 5.4) * 0.3;
     $("home").style.transform = `translateY(${-seg(s, 0.1, 1) * 420}px)`;
@@ -665,18 +678,28 @@
   }
 
   const vh = () => innerHeight;
-  const go = (s) => scrollTo({ top: s * vh(), behavior: "smooth" });
+  const go = (s) => {
+    if (isMobile()) {
+      const targetId = s < 2 ? "home" : s < 5 ? "pluck" : "past";
+      $(targetId)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    scrollTo({ top: s * vh(), behavior: "smooth" });
+  };
   document.querySelectorAll("nav .m a").forEach((a) => (a.onclick = () => go(+a.dataset.s)));
   $("now").onclick = () => go(3.8);
 
-  const bgStage = $("bg-stage");
   function fit() {
-    const kContain = Math.min(innerWidth / 1280, innerHeight / 720);
     const kCover = Math.max(innerWidth / 1280, innerHeight / 720);
-    stage.style.transform = `scale(${kContain}) translate(-50%,-50%)`;
-    if (bgStage) {
-      bgStage.style.transform = `scale(${kCover}) translate(-50%,-50%)`;
+    if (fxCanvas) {
+      fxCanvas.style.transform = `scale(${kCover}) translate(-50%,-50%)`;
     }
+    if (isMobile()) {
+      stage.style.transform = "";
+      return;
+    }
+    const kContain = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `translate(-50%, 0) scale(${kContain})`;
   }
   fit();
   onresize = fit;
