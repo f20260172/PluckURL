@@ -27,7 +27,7 @@ html, body {
   height: 760vh;
 }
 
-#w {
+#bg-stage {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -36,6 +36,20 @@ html, body {
   overflow: hidden;
   background: #0b0c10;
   transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#w {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 720px;
+  overflow: visible;
+  background: transparent;
+  transform-origin: 0 0;
+  z-index: 1;
 }
 
 .l {

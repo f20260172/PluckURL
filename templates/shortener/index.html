@@ -11,17 +11,21 @@
 <body>
   <div id="space"></div>
 
-  <div id="w"
-       data-primary-domain="{{ primary_domain }}"
-       data-min-alias="{{ min_alias_length }}">
+  <!-- Full-bleed background stage (scales to cover 100% of viewport, no black bars) -->
+  <div id="bg-stage">
     <div class="l" id="sky">
       <canvas id="stars" width="1280" height="720" class="l"></canvas>
       <img id="moon" src="{% static 'pluckurl/moon.webp' %}" alt="Moon">
       <div class="cl" id="c0" style="background-image:url('{% static 'pluckurl/cloud0.webp' %}')"></div>
       <div class="cl" id="c1" style="background-image:url('{% static 'pluckurl/cloud1.webp' %}')"></div>
     </div>
-
     <canvas id="fx" class="l" width="1280" height="720"></canvas>
+  </div>
+
+  <!-- Foreground UI stage (scales to fit safely inside any viewport) -->
+  <div id="w"
+       data-primary-domain="{{ primary_domain }}"
+       data-min-alias="{{ min_alias_length }}">
 
     <!-- Section 1: Hero -->
     <div class="l" id="home">

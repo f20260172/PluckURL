@@ -669,9 +669,14 @@
   document.querySelectorAll("nav .m a").forEach((a) => (a.onclick = () => go(+a.dataset.s)));
   $("now").onclick = () => go(3.8);
 
+  const bgStage = $("bg-stage");
   function fit() {
-    const k = Math.min(innerWidth / 1280, innerHeight / 720);
-    stage.style.transform = `scale(${k}) translate(-50%,-50%)`;
+    const kContain = Math.min(innerWidth / 1280, innerHeight / 720);
+    const kCover = Math.max(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `scale(${kContain}) translate(-50%,-50%)`;
+    if (bgStage) {
+      bgStage.style.transform = `scale(${kCover}) translate(-50%,-50%)`;
+    }
   }
   fit();
   onresize = fit;
